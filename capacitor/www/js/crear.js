@@ -8,6 +8,9 @@
   const etiquetas = {};          // campo -> EntradaEtiquetas
   let editandoId = null;         // null = juego nuevo
   let confirmandoBorrado = null; // temporizador de la doble confirmación
+  let guiaActual = null;         // { nombre } del PDF ya guardado en el juego
+  let guiaElegida = null;        // File pendiente de guardar
+  let quitarGuiaAlGuardar = false;
 
   /* ---------- Componente: entrada de etiquetas con autocompletado ---------- */
   class EntradaEtiquetas {
@@ -95,6 +98,43 @@
     limpiarErrores();
   }
 
+  /* ---------- Guía rápida (PDF): se aplica al guardar el juego ---------- */
+  function pintarGuia() {
+    const nombre = guiaElegida ? guiaElegida.name : (guiaActual && !quitarGuiaAlGuardar ? guiaActual.nombre : "");
+    document.getElementById("guia-estado").textContent = guiaElegida ? tr("guia.pendienteGuardar", { nombre: nombre })
+      : quitarGuiaAlGuardar ? tr("guia.seQuitara")
+      : nombre ? tr("guia.actual", { nombre: nombre }) : tr("guia.ninguna");
+    document.getElementById("guia-abrir").hidden = !(guiaActual && !guiaElegida && !quitarGuiaAlGuardar);
+    document.getElementById("guia-quitar").hidden = !nombre;
+  }
+
+  function ponerGuia(guia) {
+    guiaActual = guia || null;
+    guiaElegida = null;
+    quitarGuiaAlGuardar = false;
+    pintarGuia();
+  }
+
+  async function elegirGuia(archivo) {
+    if (!archivo) return;
+    const error = await servicio.validarGuia(archivo);
+    if (error) { document.getElementById("guia-estado").textContent = error; return; }
+    guiaElegida = archivo;
+    quitarGuiaAlGuardar = false;
+    pintarGuia();
+  }
+
+  function quitarGuia() {
+    if (guiaElegida) guiaElegida = null;
+    else quitarGuiaAlGuardar = true;
+    pintarGuia();
+  }
+
+  async function aplicarGuia(id) {
+    if (guiaElegida) ponerGuia((await servicio.guardarGuia(id, guiaElegida)).guia);
+    else if (quitarGuiaAlGuardar) { await servicio.quitarGuia(id); ponerGuia(null); }
+  }
+
   /* ---------- Interfaz ---------- */
   function actualizarPeso(sinValor) {
     const p = parseFloat(valor("peso"));
@@ -148,6 +188,7 @@
     if (!id) {
       editandoId = null;
       vaciar();
+      ponerGuia(null);
       document.getElementById("titulo-form").textContent = tr("crear.tituloNuevo");
       document.getElementById("guardar").textContent = tr("crear.guardar");
       document.getElementById("eliminar").hidden = true;
@@ -157,6 +198,7 @@
     if (!juego) { mostrarErrores([{ campo: "nombre", mensaje: tr("crear.noEncontrado") }]); return; }
     editandoId = id;
     rellenar(juego);
+    ponerGuia(juego.guia);
     document.getElementById("titulo-form").textContent = tr("crear.editarN", { nombre: juego.nombre });
     document.getElementById("guardar").textContent = tr("crear.guardarCambios");
     document.getElementById("eliminar").hidden = false;
@@ -177,6 +219,7 @@
       document.getElementById("titulo-form").textContent = tr("crear.editarN", { nombre: r.juego.nombre });
       document.getElementById("guardar").textContent = tr("crear.guardarCambios");
       document.getElementById("eliminar").hidden = false;
+      await aplicarGuia(r.juego.id);
       mostrarExito(eraNuevo ? tr("crear.creado") : tr("crear.guardado"), r.juego);
     } catch (err) {
       mostrarErrores([{ campo: "nombre", mensaje: err.message || String(err) }]);
@@ -274,6 +317,12 @@
     form.addEventListener("submit", guardar);
     document.getElementById("limpiar-form").addEventListener("click", function () { selector.value = ""; modoEdicion(""); });
     document.getElementById("eliminar").addEventListener("click", eliminar);
+    const archivoGuia = document.getElementById("archivo-guia");
+    document.getElementById("guia-elegir").addEventListener("click", function () { archivoGuia.value = ""; archivoGuia.click(); });
+    archivoGuia.addEventListener("change", function () { elegirGuia(archivoGuia.files[0]); });
+    document.getElementById("guia-abrir").addEventListener("click", function () { abrirGuia(editandoId); });
+    document.getElementById("guia-quitar").addEventListener("click", quitarGuia);
+    pintarGuia();
     selector.addEventListener("change", function () { modoEdicion(selector.value); });
     const archivo = document.getElementById("archivo-json");
     document.getElementById("exportar-json").addEventListener("click", exportarJson);

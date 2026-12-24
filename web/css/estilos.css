@@ -219,6 +219,15 @@ code { background: var(--panel-2); padding: 2px 6px; border-radius: 5px; }
 .cinta.aviso { background: var(--dificil); color: #1b1305; }
 .cinta.party { left: auto; right: 8px; background: var(--acento); color: #1b1305; }
 .tarjeta.pendiente { opacity: .75; border-style: dashed; }
+
+/* Botón de la guía en PDF: hermano de la tarjeta (un botón no puede ir dentro de otro), sobre la portada */
+.celda { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.celda > .tarjeta { flex: 1; }
+.capa-guia { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 1 / 1; pointer-events: none; transition: transform .15s; }
+.celda:hover .capa-guia { transform: translateY(-4px); }
+.boton-guia { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--borde); background: rgba(20, 22, 28, .9); font-size: 1.25rem; cursor: pointer; pointer-events: auto; }
+.boton-guia:hover, .boton-guia:focus-visible { border-color: var(--acento); }
+.aviso-flotante { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); z-index: 100; background: var(--panel-2); border: 1px solid var(--acento); border-radius: 10px; padding: 10px 16px; }
 .chips-hist { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 6px; }
 .chip-hist { background: rgba(20, 22, 28, .85); border: 1px solid var(--borde); border-radius: 999px; padding: 1px 9px; font-size: .75rem; font-weight: 700; }
 .chip-hist.nota { color: var(--acento); }

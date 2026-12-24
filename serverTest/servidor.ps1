@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $raiz = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))   # raiz del proyecto (este script vive en serverTest)
 $fichero = Join-Path $raiz "data\juegos.js"
 $prefijo = "window.DATOS_JUEGOS = "
-$cabecera = "/* FUENTE DE DATOS de los juegos (unica). Formato: window.DATOS_JUEGOS = { version, actualizado, fuente, juegos: [...] };`n   Solo lo lee js/datos/repositorio-js.js (y el servidor). Esquema en IADocs/datos-juegos.md */`n"
+$cabecera = "/* FUENTE DE DATOS de los juegos (unica). Formato: window.DATOS_JUEGOS = { version, actualizado, fuente, juegos: [...] };`n   Solo lo lee js/datos/repositorio-js.js (y el servidor). Esquema en AIContext/datos-juegos.md */`n"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $tipos = @{ ".html"="text/html; charset=utf-8"; ".js"="application/javascript; charset=utf-8"; ".css"="text/css; charset=utf-8";
   ".json"="application/json; charset=utf-8"; ".png"="image/png"; ".jpg"="image/jpeg"; ".svg"="image/svg+xml"; ".ico"="image/x-icon"; ".md"="text/plain; charset=utf-8" }

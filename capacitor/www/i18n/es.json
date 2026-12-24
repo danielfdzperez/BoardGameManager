@@ -267,6 +267,7 @@
     "s4": "4. Cómo se juega",
     "s5": "5. Imagen y descripción",
     "s6": "6. BoardGameGeek / enlace (opcional)",
+    "s7": "7. Guía rápida en PDF (opcional)",
     "f": {
       "nombre": "Nombre *",
       "nombrePlaceholder": "Ej.: Las mansiones de la locura",
@@ -340,9 +341,27 @@
     "modo": "Elige al menos un modo de juego."
   },
 
+  "guia": {
+    "ayuda": "Montaje de la partida y resumen de reglas. Se abre desde el botón 📄 de la portada en el catálogo.",
+    "elegir": "Elegir PDF…",
+    "abrir": "Guía rápida",
+    "abrirDe": "Abrir la guía rápida de {nombre}",
+    "quitar": "Quitar PDF",
+    "actual": "Guardado: {nombre}",
+    "ninguna": "Este juego no tiene PDF.",
+    "pendienteGuardar": "{nombre} (se añadirá al guardar el juego)",
+    "seQuitara": "El PDF se quitará al guardar el juego.",
+    "noEsPdf": "Ese archivo no es un PDF.",
+    "demasiadoGrande": "El PDF supera los 15 MB.",
+    "noGuardada": "No se pudo guardar el PDF en este dispositivo.",
+    "noEncontrada": "El PDF de este juego no está en este dispositivo.",
+    "sinVisor": "No hay ninguna aplicación para abrir PDF.",
+    "errorAbrir": "No se pudo abrir la guía: {error}"
+  },
+
   "copia": {
     "titulo": "Copia de seguridad",
-    "explicacion": "Exporta todos tus juegos a un archivo <code>.json</code> para guardarlos o pasarlos a otro dispositivo. Al importar, los juegos del archivo se añaden y, si ya tienes uno con el mismo id, se sustituye; el resto no se toca.",
+    "explicacion": "Exporta todos tus juegos, con sus guías en PDF, a un archivo <code>.json</code> para guardarlos o pasarlos a otro dispositivo. Al importar, los juegos del archivo se añaden y, si ya tienes uno con el mismo id, se sustituye; el resto no se toca.",
     "aviso": "Tus juegos se guardan solo en este navegador (en este dispositivo): si borras los datos del sitio se pierden. Exporta una copia de vez en cuando.",
     "exportar": "⬆ Exportar juegos",
     "importar": "⬇ Importar juegos",

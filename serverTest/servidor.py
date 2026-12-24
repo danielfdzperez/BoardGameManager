@@ -8,7 +8,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # raíz del
 FICHERO = os.path.join(RAIZ, "data", "juegos.js")
 PREFIJO = "window.DATOS_JUEGOS = "
 CABECERA = ("/* FUENTE DE DATOS de los juegos (única). Formato: window.DATOS_JUEGOS = { version, actualizado, fuente, juegos: [...] };\n"
-            "   Solo lo lee js/datos/repositorio-js.js (y servidor.py). Esquema en IADocs/datos-juegos.md */\n")
+            "   Solo lo lee js/datos/repositorio-js.js (y servidor.py). Esquema en AIContext/datos-juegos.md */\n")
 
 def leer():
     with open(FICHERO, encoding="utf-8") as f:

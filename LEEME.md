@@ -3,7 +3,7 @@
 Web para filtrar mi colección de juegos de mesa y recibir recomendaciones. Interfaz en varios idiomas (castellano e inglés), sin instalación: HTML/CSS/JS puro. Hay también una app Android (carpeta `capacitor/`).
 
 ## Cómo verla
-- **En internet**: publicada en GitHub Pages (ver `IADocs/github-pages.md`).
+- **En internet**: publicada en GitHub Pages (ver `AIContext/github-pages.md`).
 - **En el PC**: `serverTest/iniciar.bat` abre un servidor local en `http://localhost:8080/web/index.html`. Hace falta servirla por http (no vale abrir el HTML con doble clic en Chrome: los textos son JSON).
 
 ## Páginas
@@ -12,7 +12,7 @@ Web para filtrar mi colección de juegos de mesa y recibir recomendaciones. Inte
 - `web/crear.html` — crear y editar juegos, y copia de seguridad (exportar/importar).
 
 ## Idioma
-Usa el idioma del dispositivo; en la web se puede cambiar con el selector 🌐 de la esquina superior derecha. Para añadir un idioma: copiar `web/i18n/es.json`, traducirlo y añadirlo a `web/i18n/idiomas.json` (ver `IADocs/i18n.md`).
+Usa el idioma del dispositivo; en la web se puede cambiar con el selector 🌐 de la esquina superior derecha. Para añadir un idioma: copiar `web/i18n/es.json`, traducirlo y añadirlo a `web/i18n/idiomas.json` (ver `AIContext/i18n.md`).
 
 ## Tus juegos
 La web empieza **vacía** y guarda tu colección solo en el navegador (`localStorage`). Para cargarla:
@@ -26,7 +26,7 @@ El historial de partidas y notas va aparte (cookies/localStorage) y no entra en 
 - `web/i18n/` textos de la interfaz por idioma (JSON).
 - `data/juegos.js` colección maestra (la lee solo la app Android como colección inicial); `data/mis-juegos.json` la misma colección lista para importar.
 - `capacitor/` app Android (`capacitor/sincronizar.ps1` copia `web/` a la app).
-- `IADocs/` documentación técnica; `CLAUDE.md` reglas para la IA.
+- `AIContext/` documentación técnica; `CLAUDE.md` reglas para la IA.
 
 ## Base de datos en el futuro
-Solo hay que crear otro repositorio en `js/datos/` y cambiar una línea en `web/js/datos/fabrica.js` (ver `IADocs/arquitectura.md`).
+Solo hay que crear otro repositorio en `js/datos/` y cambiar una línea en `web/js/datos/fabrica.js` (ver `AIContext/arquitectura.md`).

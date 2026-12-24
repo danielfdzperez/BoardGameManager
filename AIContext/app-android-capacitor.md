@@ -68,3 +68,15 @@ npx cap open android     # compilar/ejecutar desde Android Studio
 
 ## Estado de verificación
 Probado en Chromium (servidor estático, almacén localStorage): siembra de 48 juegos, crear con escrituras concurrentes (51), visible en otra página, eliminar (48), documento dañado no se sobrescribe. Relleno desde BGG probado en Chromium con un `CapacitorHttp` simulado que devuelve respuestas reales de Gloomhaven (campos, avisos, mensaje en navegador, 390 px sin scroll). **No probado** dentro de Android: en esta máquina no hay Node ni Android SDK, así que `AlmacenDocumentoCapacitor` y el plugin Filesystem están sin ejecutar.
+
+## Abrir PDF (plugin propio `AbrirPdf`)
+`android/app/src/main/java/com/mesa/elegirjuego/AbrirPdfPlugin.java`, registrado en `MainActivity`. `Plataforma.abrirPdf` escribe una copia en la caché y el plugin la abre con `ACTION_VIEW` mediante el `FileProvider` de la app (ya cubre la caché en `res/xml/file_paths.xml`). Sin dependencias npm nuevas. Si no hay ningún visor de PDF se avisa en pantalla. Compila (2026-12-24); **sin probar en un móvil todavía.**
+
+## Generar el APK (un solo paso)
+```
+powershell -ExecutionPolicy Bypass -File capacitor\compilar-apk.ps1
+```
+Sincroniza `www/`, instala las dependencias npm si faltan, ejecuta `cap sync` y `gradlew assembleDebug`. Deja `capacitor/salida/juegos-mesa.apk` (no se versiona). Con `-Instalar` lo instala en el móvil conectado por USB (depuración USB activada).
+- Requisitos: Node 20+ (`winget install OpenJS.NodeJS.LTS`), un JDK 21 (lo busca el script; no toca `JAVA_HOME` del sistema) y el Android SDK. La plataforma 35 la descarga Gradle si la licencia ya está aceptada.
+- Java usa el almacén de certificados de Windows: sin eso la descarga de Gradle falla con `PKIX path building failed`.
+- APK de depuración, firmado con `~/.android/debug.keystore` de este equipo. Android no actualiza una app firmada con otra clave: habría que desinstalarla, lo que borra sus datos (exportar antes la copia de seguridad).

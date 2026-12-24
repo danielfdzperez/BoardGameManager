@@ -46,3 +46,6 @@ Reutilizar estos valores antes de inventar otros (la página `crear.html` los su
 
 ## Traducción de mecánicas y categorías
 Se tradujeron con un diccionario propio al importar de BGG. Revisar términos raros si se detectan.
+
+## Campo `guia`
+Opcional: `{ "nombre": "montaje.pdf", "tamano": 975531 }`. Indica que el juego tiene PDF guardado en este dispositivo (ver `arquitectura.md`).

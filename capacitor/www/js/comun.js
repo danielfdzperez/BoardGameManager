@@ -7,6 +7,25 @@ function mostrarErrorCarga(contenedor, error) {
     '<p class="detalle">' + esc(String(error.message || error)) + "</p></div>";
 }
 
+/* ---------- Guía rápida en PDF ---------- */
+function mostrarAvisoFlotante(texto) {
+  const aviso = document.createElement("div");
+  aviso.className = "aviso-flotante";
+  aviso.setAttribute("role", "alert");
+  aviso.textContent = texto;
+  document.body.appendChild(aviso);
+  setTimeout(function () { aviso.remove(); }, 5000);
+}
+
+async function abrirGuia(idJuego) {
+  try {
+    const abierta = await Plataforma.abrirPdf(function () { return Servicios.juegos.obtenerGuia(idJuego); }, idJuego);
+    if (!abierta) mostrarAvisoFlotante(tr("guia.noEncontrada"));
+  } catch (error) {
+    mostrarAvisoFlotante(tr("guia.errorAbrir", { error: error.message || String(error) }));
+  }
+}
+
 /* ---------- Botón "atrás" de Android ----------
    Cada pantalla registra un manejador que devuelve true si ha gestionado el "atrás" (cerrar un panel,
    volver a la pregunta anterior…). Si ninguno lo gestiona, js/app-nativa.js decide (catálogo: salir; resto: ir al catálogo). */

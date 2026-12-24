@@ -157,14 +157,18 @@
 
   function tarjeta(j) {
     const pendiente = j.pendiente ? '<span class="cinta">' + esc(tr("cinta.pendiente")) + "</span>" : j.sinVerificar ? '<span class="cinta aviso">' + esc(tr("cinta.sinVerificar")) + "</span>" : "";
-    return '<button class="tarjeta' + (j.pendiente ? " pendiente" : "") + '" type="button" data-id="' + esc(j.id) + '">' +
+    const botonGuia = j.guia
+      ? '<div class="capa-guia"><button class="boton-guia" type="button" data-guia="' + esc(j.id) + '" title="' + esc(tr("guia.abrir")) +
+        '" aria-label="' + esc(tr("guia.abrirDe", { nombre: j.nombre })) + '">📄</button></div>'
+      : "";
+    return '<div class="celda"><button class="tarjeta' + (j.pendiente ? " pendiente" : "") + '" type="button" data-id="' + esc(j.id) + '">' +
       '<div class="portada">' + htmlImagen(j) + pendiente + (j.party ? '<span class="cinta party">🎉 ' + esc(tr("cinta.party")) + "</span>" : "") + insigniasHistorial(j) + "</div>" +
       '<div class="cuerpo"><h3>' + esc(j.nombre) + "</h3>" +
       '<div class="datos">' +
       "<span>👥 " + textoJugadores(j) + "</span>" +
       "<span>⏱ " + textoDuracion(j) + "</span>" +
       insigniaDificultad(j) +
-      "</div></div></button>";
+      "</div></div></button>" + botonGuia + "</div>";
   }
 
   function pintar() {
@@ -190,6 +194,7 @@
     const aviso = j.notas ? '<p class="notas">' + esc(j.notas) + "</p>" : "";
     const enlace = j.bggUrl ? '<p><a href="' + esc(j.bggUrl) + '" target="_blank" rel="noopener">' + esc(j.enlaceTexto || tr("comun.verBgg")) + ' ↗</a></p>' : "";
     const editar = '<p><a href="crear.html?editar=' + encodeURIComponent(j.id) + '">✏️ ' + esc(tr("catalogo.editar")) + "</a></p>";
+    const guia = j.guia ? '<p><button type="button" class="btn btn-primario" data-guia="' + esc(j.id) + '">📄 ' + esc(tr("guia.abrir")) + "</button></p>" : "";
     const comun =
       '<button class="modal-cerrar" type="button" id="modal-cerrar" aria-label="' + esc(tr("comun.cerrar")) + '">✕</button>' +
       "<div>" + htmlImagen(j, "portada-grande") + "</div>";
@@ -197,7 +202,7 @@
     if (j.pendiente) {
       el.modal.innerHTML = comun + "<div><h2>" + esc(j.nombre) + "</h2>" +
         '<p class="aviso-info">' + esc(tr("catalogo.pendienteAviso")) + "</p>" +
-        aviso + enlace + editar + htmlPanelHistorial(j.id) + "</div>";
+        guia + aviso + enlace + editar + htmlPanelHistorial(j.id) + "</div>";
     } else {
       el.modal.innerHTML = comun +
         "<div><h2>" + esc(j.nombre) + "</h2>" +
@@ -211,7 +216,7 @@
         "<div><small>" + esc(tr("ficha.edad")) + "</small>" + (j.edadMinima != null ? j.edadMinima + "+" : "—") + "</div>" +
         "<div><small>" + esc(tr("ficha.valoracion")) + "</small>" + (j.valoracionBGG ? I18n.numero(j.valoracionBGG, 2) : "—") + "</div>" +
         "</div>" +
-        htmlPanelHistorial(j.id) +
+        guia + htmlPanelHistorial(j.id) +
         "<p>" + esc(j.descripcion) + "</p>" +
         "<h4>" + esc(tr("ficha.modo")) + "</h4>" + listaEtiquetas(j.modo.map(function (m) { return tv("modo", m); })) +
         "<h4>" + esc(tr("ficha.mecanicas")) + "</h4>" + listaEtiquetas(j.mecanicas) +
@@ -252,6 +257,12 @@
     document.getElementById("abrir-filtros").addEventListener("click", function () { panelFiltros(true); });
     document.getElementById("cerrar-filtros").addEventListener("click", function () { panelFiltros(false); });
     fondoFiltros.addEventListener("click", function () { panelFiltros(false); });
+    [el.rejilla, el.modal].forEach(function (contenedor) {
+      contenedor.addEventListener("click", function (e) {
+        const boton = e.target.closest("[data-guia]");
+        if (boton) abrirGuia(boton.dataset.guia);
+      });
+    });
     el.rejilla.addEventListener("click", function (e) {
       const t = e.target.closest(".tarjeta");
       if (t) abrirModal(t.dataset.id);

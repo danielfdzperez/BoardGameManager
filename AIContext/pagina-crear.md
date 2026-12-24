@@ -24,3 +24,6 @@ El formulario ya no tiene casillas de «es una estimación» (duración, prepara
 Disponible en app y web (`js/bgg.js`). `api.geekdo.com` no manda CORS, así que `Bgg._peticion` elige la vía: app → plugin `CapacitorHttp`; web en localhost → proxy `/api/bgg/<geekitems|dynamicinfo>` de `serverTest/` (py y ps1); web publicada → `Bgg.PROXY_WEB` (único punto a cambiar para usar otro proxy o un Worker propio). **Estado**: `corsproxy.io` (valor actual) exige API key desde 2026, así que en GitHub Pages falla hasta poner clave o Worker. Ver «Rellenar desde BoardGameGeek» en `app-android-capacitor.md`.
 
 **Pendiente**: montar un Cloudflare Worker propio (gratis, sin clave expuesta) que reenvíe solo a `api.geekdo.com/api/geekitems` y `dynamicinfo`, acepte solo el `Origin` de `*.github.io` y añada CORS; después apuntar `Bgg.PROXY_WEB` a su URL. Hasta entonces, BGG en GitHub Pages no funciona (la app y el servidor local sí).
+
+## Guía rápida (PDF)
+Sección 7: elegir, abrir o quitar el PDF del juego (máx. 15 MB, se comprueba la cabecera `%PDF-`). El cambio se aplica al pulsar Guardar. La copia de seguridad incluye los PDF en `guias: { id: base64 }`; al importar un juego sin PDF en la copia se conserva el del dispositivo.

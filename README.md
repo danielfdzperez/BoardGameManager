@@ -53,13 +53,13 @@ flowchart LR
 | [`data/`](data) | Colección maestra (`juegos.js`) y la misma lista lista para importar (`mis-juegos.json`) |
 | [`capacitor/`](capacitor) | App Android (Capacitor); `www/` es una copia generada de `web/` |
 | [`serverTest/`](serverTest) | Servidor local para probar la web |
-| [`IADocs/`](IADocs) | Documentación técnica (en castellano) |
+| [`AIContext/`](AIContext) | Documentación técnica (en castellano) |
 
 ## Probarlo
 
 La web se sirve por http(s); con `file://` Chrome no carga los textos JSON.
 
-- **En internet**: GitHub Pages (ver [`IADocs/github-pages.md`](IADocs/github-pages.md)).
+- **En internet**: GitHub Pages (ver [`AIContext/github-pages.md`](AIContext/github-pages.md)).
 - **En el PC**: ejecuta `serverTest/iniciar.bat` y abre `http://localhost:8080/web/index.html`.
 
 ### Cargar tu colección
@@ -71,11 +71,11 @@ powershell -File capacitor/sincronizar.ps1
 cd capacitor
 npx cap sync android
 ```
-Después abre `capacitor/android` en Android Studio y compila. Detalles en [`IADocs/app-android-capacitor.md`](IADocs/app-android-capacitor.md).
+Después abre `capacitor/android` en Android Studio y compila. Detalles en [`AIContext/app-android-capacitor.md`](AIContext/app-android-capacitor.md).
 
 ## Idiomas
 
-Usa el idioma del dispositivo; en la web se cambia con el selector 🌐. Para añadir uno: copiar `web/i18n/es.json`, traducirlo y registrarlo en `web/i18n/idiomas.json` ([`IADocs/i18n.md`](IADocs/i18n.md)).
+Usa el idioma del dispositivo; en la web se cambia con el selector 🌐. Para añadir uno: copiar `web/i18n/es.json`, traducirlo y registrarlo en `web/i18n/idiomas.json` ([`AIContext/i18n.md`](AIContext/i18n.md)).
 
 ## AI disclosure
 

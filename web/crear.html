@@ -135,6 +135,22 @@
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend data-i18n="crear.s7">7. Guía rápida en PDF (opcional)</legend>
+        <div class="campos">
+          <div class="campo ancho">
+            <small class="ayuda-campo" data-i18n="guia.ayuda">Montaje de la partida y resumen de reglas. Se abre desde el botón 📄 de la portada en el catálogo.</small>
+            <span id="guia-estado" class="suave" role="status"></span>
+            <div class="barra-acciones" style="margin:0">
+              <button type="button" class="btn" id="guia-elegir" data-i18n="guia.elegir">Elegir PDF…</button>
+              <button type="button" class="btn" id="guia-abrir" data-i18n="guia.abrir" hidden>Abrir guía</button>
+              <button type="button" class="btn btn-peligro" id="guia-quitar" data-i18n="guia.quitar" hidden>Quitar PDF</button>
+              <input type="file" id="archivo-guia" accept=".pdf,application/pdf" hidden>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
       <div class="barra-acciones">
         <button type="submit" class="btn btn-primario" id="guardar" data-i18n="crear.guardar">Guardar juego</button>
         <button type="button" class="btn" id="limpiar-form" data-i18n="crear.vaciar">Vaciar formulario</button>
@@ -161,6 +177,9 @@
   <script src="js/datos/almacen.js"></script>
   <script src="js/datos/almacen-localstorage.js"></script>
   <script src="js/datos/almacen-capacitor.js"></script>
+  <script src="js/datos/almacen-archivos.js"></script>
+  <script src="js/datos/almacen-archivos-indexeddb.js"></script>
+  <script src="js/datos/almacen-archivos-capacitor.js"></script>
   <script src="js/datos/repositorio-local.js"></script>
   <script src="js/datos/servicio-juegos.js"></script>
   <script src="js/datos/fabrica.js"></script>

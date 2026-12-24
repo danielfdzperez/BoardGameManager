@@ -8,12 +8,17 @@
  * ========================================================================== */
 /* Identifica los archivos de copia de seguridad exportados por la app */
 const FORMATO_COPIA = "mesa-juegos";
+const TAMANO_MAXIMO_GUIA = 15 * 1024 * 1024;
 
 class ServicioJuegos {
-  /** @param {RepositorioJuegos} repositorio */
-  constructor(repositorio) {
+  /**
+   * @param {RepositorioJuegos} repositorio
+   * @param {AlmacenArchivos} archivos dónde se guardan las guías en PDF
+   */
+  constructor(repositorio, archivos) {
     if (!repositorio) throw new Error("ServicioJuegos necesita un repositorio");
     this.repositorio = repositorio;
+    this.archivos = archivos;
   }
 
   /* ---------- Consultas ---------- */
@@ -62,7 +67,40 @@ class ServicioJuegos {
     return { ok: true, juego: await this.repositorio.guardar(juego) };
   }
 
-  eliminar(id) { return this.repositorio.eliminar(id); }
+  async eliminar(id) {
+    const existia = await this.repositorio.eliminar(id);
+    await this.archivos.borrar(id);
+    return existia;
+  }
+
+  /* ---------- Guía rápida (PDF de montaje y resumen de reglas) ---------- */
+  /** @returns {Promise<string|null>} mensaje de error, o null si el archivo sirve como guía */
+  async validarGuia(archivo) {
+    if (archivo.size > TAMANO_MAXIMO_GUIA) return tr("guia.demasiadoGrande");
+    if ((await archivo.slice(0, 5).text()) !== "%PDF-") return tr("guia.noEsPdf");
+    return null;
+  }
+
+  obtenerGuia(id) { return this.archivos.leer(id); }
+
+  async guardarGuia(id, archivo) {
+    const error = await this.validarGuia(archivo);
+    if (error) throw new Error(error);
+    const juego = await this.obtener(id);
+    if (!juego) throw new Error(tr("val.noExiste"));
+    await this.archivos.escribir(id, archivo.slice(0, archivo.size, "application/pdf"));
+    juego.guia = { nombre: archivo.name, tamano: archivo.size };
+    return this.repositorio.guardar(juego);
+  }
+
+  async quitarGuia(id) {
+    const juego = await this.obtener(id);
+    if (!juego) return null;
+    delete juego.guia;
+    const guardado = await this.repositorio.guardar(juego);
+    await this.archivos.borrar(id);
+    return guardado;
+  }
 
   /* ---------- Copia de seguridad: exportar / importar un JSON ---------- */
   /** @returns {Promise<{nombreArchivo: string, contenido: string, total: number}>} */
@@ -70,6 +108,12 @@ class ServicioJuegos {
     const juegos = await this.listar();
     const ahora = new Date();
     const datos = { formato: FORMATO_COPIA, version: 1, exportado: ahora.toISOString(), juegos: juegos };
+    const guias = {};
+    for (const juego of juegos) {
+      const archivo = juego.guia ? await this.archivos.leer(juego.id) : null;
+      if (archivo) guias[juego.id] = await blobABase64(archivo);
+    }
+    if (Object.keys(guias).length) datos.guias = guias;
     return { nombreArchivo: "juegos-mesa-" + ahora.toISOString().slice(0, 10) + ".json", contenido: JSON.stringify(datos, null, 2), total: juegos.length };
   }
 
@@ -88,8 +132,24 @@ class ServicioJuegos {
     if (errores.length) return { ok: false, errores: errores };
     const ids = new Set((await this.listar()).map((j) => j.id));
     const actualizados = lista.filter((j) => ids.has(j.id)).length;
+    await this._importarGuias(lista, datos.guias || {});
     await this.repositorio.guardarVarios(lista);
     return { ok: true, anadidos: lista.length - actualizados, actualizados: actualizados };
+  }
+
+  /** Guarda los PDF que traiga la copia y deja juego.guia solo en los juegos que de verdad tienen archivo. */
+  async _importarGuias(lista, guias) {
+    for (const juego of lista) {
+      const base64 = Object.prototype.hasOwnProperty.call(guias, juego.id) ? guias[juego.id] : null;
+      if (typeof base64 === "string" && base64.startsWith("JVBER")) {   // "%PDF" en base64
+        await this.archivos.escribir(juego.id, base64ABlob(base64));
+        if (!juego.guia) juego.guia = { nombre: juego.id + ".pdf" };
+        continue;
+      }
+      const local = await this.obtener(juego.id);
+      if (local && local.guia) juego.guia = local.guia;   // la copia no la trae: se conserva la de este dispositivo
+      else delete juego.guia;
+    }
   }
 
   /** Comprueba la estructura mínima que necesita la app para pintar un juego. @returns {string[]} problemas (máx. 5) */

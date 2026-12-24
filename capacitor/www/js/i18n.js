@@ -2,7 +2,7 @@
  * INTERNACIONALIZACIÓN (i18n)
  *
  * Los textos de la interfaz viven en i18n/<código>.json (uno por idioma) y la lista de idiomas
- * disponibles en i18n/idiomas.json. Ver IADocs/i18n.md.
+ * disponibles en i18n/idiomas.json. Ver AIContext/i18n.md.
  *
  *  - Idioma: el elegido por la persona (selector de la cabecera, se recuerda en localStorage) o, si no
  *    ha elegido, el del dispositivo (navigator.languages). Sin coincidencia: inglés (o español).

@@ -1,5 +1,5 @@
 /* FUENTE DE DATOS de los juegos (única). Formato: window.DATOS_JUEGOS = { version, actualizado, fuente, juegos: [...] };
-   Solo lo lee js/datos/repositorio-js.js. Esquema en IADocs/datos-juegos.md */
+   Solo lo lee js/datos/repositorio-js.js. Esquema en AIContext/datos-juegos.md */
 window.DATOS_JUEGOS = {
   "version": 2,
   "actualizado": "2026-10-16",

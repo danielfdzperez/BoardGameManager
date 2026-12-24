@@ -12,6 +12,41 @@ const Plataforma = {
     return c.Plugins.Filesystem && c.Plugins.Share ? c.Plugins : null;
   },
 
+  /**
+   * Abre un PDF. En la app, con el visor del móvil (plugin propio AbrirPdf); en el navegador, en otra pestaña.
+   * La pestaña se abre antes de leer el archivo (`obtener`) para que no la bloquee el navegador.
+   * @returns {Promise<boolean>} false si no hay archivo
+   */
+  async abrirPdf(obtener, nombre) {
+    const plugins = this._plugins();
+    if (plugins) {
+      const archivo = await obtener();
+      if (!archivo) return false;
+      const escrito = await plugins.Filesystem.writeFile({ path: "guia-" + nombre.replace(/[^a-z0-9_-]/gi, "_") + ".pdf", directory: "CACHE", data: await blobABase64(archivo) });
+      try { await plugins.AbrirPdf.abrir({ uri: escrito.uri }); }
+      catch (error) { throw error && error.code === "SIN_VISOR" ? new Error(tr("guia.sinVisor")) : error; }
+      return true;
+    }
+    const pestana = window.open("", "_blank");
+    try {
+      const archivo = await obtener();
+      if (!archivo) { if (pestana) pestana.close(); return false; }
+      const url = URL.createObjectURL(archivo);
+      if (pestana) { pestana.opener = null; pestana.location.href = url; }
+      else {   // ventana emergente bloqueada: descargar
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.download = nombre + ".pdf";
+        document.body.appendChild(enlace); enlace.click(); enlace.remove();
+      }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5 * 60 * 1000);
+      return true;
+    } catch (error) {
+      if (pestana) pestana.close();
+      throw error;
+    }
+  },
+
   /** @returns {Promise<boolean>} false si el usuario cerró la hoja de compartir sin elegir nada */
   async entregarArchivo(nombre, contenido, tipo) {
     const p = this._plugins();

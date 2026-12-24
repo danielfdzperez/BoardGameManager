@@ -46,3 +46,9 @@ Capas (de fuera a dentro). Cada capa solo conoce a la de debajo. **Web y app And
 
 ## Servidor local
 `serverTest/iniciar.bat` / `servidor.py` / `servidor.ps1` (sirven la raíz del proyecto) siguen sirviendo la web en `http://localhost:8080/web/index.html` (hace falta http: los textos son JSON). Su API de guardado en `data/juegos.js` **ya no se usa**; sirven solo como servidor estático.
+
+## Guías rápidas en PDF
+- Un PDF opcional por juego (montaje y resumen de reglas). En el juego solo se guarda `guia: { nombre, tamano }`; el archivo va aparte, en un `AlmacenArchivos` (`js/datos/almacen-archivos.js`): IndexedDB en la web (`mesa_archivos`) y `Directory.Data/guias/<id>.pdf` en la app. Lo elige `fabrica.js`. Fuera de `js/datos/` solo se usa `Servicios.juegos` (`guardarGuia`, `obtenerGuia`, `quitarGuia`).
+- No van en el documento de juegos porque no caben en localStorage.
+- Se abren con `Plataforma.abrirPdf`: pestaña nueva en el navegador; en la app, el visor de PDF del móvil.
+- Los tres scripts `almacen-archivos*.js` se cargan antes de `repositorio-local.js`; `index.html` carga además `plataforma.js`.

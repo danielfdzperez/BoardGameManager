@@ -267,6 +267,7 @@
     "s4": "4. How it is played",
     "s5": "5. Image and description",
     "s6": "6. BoardGameGeek / link (optional)",
+    "s7": "7. Quick guide PDF (optional)",
     "f": {
       "nombre": "Name *",
       "nombrePlaceholder": "E.g.: Mansions of Madness",
@@ -340,9 +341,27 @@
     "modo": "Choose at least one game mode."
   },
 
+  "guia": {
+    "ayuda": "Game setup and rules summary. Open it from the 📄 button on the cover in the catalogue.",
+    "elegir": "Choose PDF…",
+    "abrir": "Quick guide",
+    "abrirDe": "Open the quick guide for {nombre}",
+    "quitar": "Remove PDF",
+    "actual": "Saved: {nombre}",
+    "ninguna": "This game has no PDF.",
+    "pendienteGuardar": "{nombre} (will be added when you save the game)",
+    "seQuitara": "The PDF will be removed when you save the game.",
+    "noEsPdf": "That file is not a PDF.",
+    "demasiadoGrande": "The PDF is larger than 15 MB.",
+    "noGuardada": "The PDF could not be saved on this device.",
+    "noEncontrada": "The PDF for this game is not on this device.",
+    "sinVisor": "There is no app that can open PDFs.",
+    "errorAbrir": "The guide could not be opened: {error}"
+  },
+
   "copia": {
     "titulo": "Backup",
-    "explicacion": "Export all your games to a <code>.json</code> file to keep them or move them to another device. When importing, the games in the file are added and, if you already have one with the same id, it is replaced; the rest are left untouched.",
+    "explicacion": "Export all your games, with their PDF guides, to a <code>.json</code> file to keep them or move them to another device. On import, the games in the file are added and, if you already have one with the same id, it is replaced; the rest are left untouched.",
     "aviso": "Your games are stored only in this browser (on this device): if you clear the site data they are lost. Export a backup from time to time.",
     "exportar": "⬆ Export games",
     "importar": "⬇ Import games",

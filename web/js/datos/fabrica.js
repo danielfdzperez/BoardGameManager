@@ -17,6 +17,10 @@ function elegirRepositorio() {
   return new RepositorioJuegosLocal({ almacen: almacen, semilla: function () { return window.DATOS_JUEGOS || null; } });
 }
 
+function elegirAlmacenArchivos() {
+  return AlmacenDocumentoCapacitor.disponible() ? new AlmacenArchivosCapacitor() : new AlmacenArchivosIndexedDB();
+}
+
 const Servicios = {
-  juegos: new ServicioJuegos(elegirRepositorio())
+  juegos: new ServicioJuegos(elegirRepositorio(), elegirAlmacenArchivos())
 };
