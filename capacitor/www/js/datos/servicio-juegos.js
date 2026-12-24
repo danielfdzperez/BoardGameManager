@@ -102,54 +102,100 @@ class ServicioJuegos {
     return guardado;
   }
 
-  /* ---------- Copia de seguridad: exportar / importar un JSON ---------- */
-  /** @returns {Promise<{nombreArchivo: string, contenido: string, total: number}>} */
-  async exportarCopia() {
+  /* ---------- Copia de seguridad ----------
+     «Solo juegos»: un JSON con las fichas. «Todo»: además el historial (partidas y notas, que lo aporta
+     quien llama) y los PDF; si hay algún PDF es un ZIP (juegos.json + guias/*.pdf), si no, el JSON. */
+  /**
+   * @param {{completa?: boolean, historial?: Object}} opciones
+   * @returns {Promise<{nombreArchivo: string, contenido: (string|Blob), tipo: string, total: number, pdfs: number}>}
+   */
+  async exportarCopia(opciones) {
+    const completa = !!(opciones && opciones.completa);
     const juegos = await this.listar();
     const ahora = new Date();
-    const datos = { formato: FORMATO_COPIA, version: 1, exportado: ahora.toISOString(), juegos: juegos };
-    const guias = {};
-    for (const juego of juegos) {
-      const archivo = juego.guia ? await this.archivos.leer(juego.id) : null;
-      if (archivo) guias[juego.id] = await blobABase64(archivo);
+    const datos = { formato: FORMATO_COPIA, version: 2, exportado: ahora.toISOString(), juegos: juegos };
+    const pdfs = [];
+    if (completa) {
+      datos.historial = (opciones && opciones.historial) || {};
+      const rutas = {};
+      for (const juego of juegos) {
+        const archivo = juego.guia ? await this.archivos.leer(juego.id) : null;
+        if (!archivo) { delete juego.guia; continue; }
+        rutas[juego.id] = "guias/" + (pdfs.length + 1) + ".pdf";
+        pdfs.push({ nombre: rutas[juego.id], datos: new Uint8Array(await archivo.arrayBuffer()) });
+      }
+      if (pdfs.length) datos.archivosGuias = rutas;
+    } else {
+      juegos.forEach(function (juego) { delete juego.guia; });
     }
-    if (Object.keys(guias).length) datos.guias = guias;
-    return { nombreArchivo: "juegos-mesa-" + ahora.toISOString().slice(0, 10) + ".json", contenido: JSON.stringify(datos, null, 2), total: juegos.length };
+    const json = JSON.stringify(datos, null, 2);
+    const base = "juegos-mesa-" + (completa ? "completa-" : "") + ahora.toISOString().slice(0, 10);
+    if (!pdfs.length) return { nombreArchivo: base + ".json", contenido: json, tipo: "application/json", total: juegos.length, pdfs: 0 };
+    const zip = Zip.crear([{ nombre: "juegos.json", datos: new TextEncoder().encode(json) }].concat(pdfs));
+    return { nombreArchivo: base + ".zip", contenido: zip, tipo: "application/zip", total: juegos.length, pdfs: pdfs.length };
   }
 
   /**
-   * Importa una copia: los juegos del archivo se añaden y, si ya existe uno con el mismo id, se sustituye.
-   * Los demás no se tocan. Si el archivo no es válido no se cambia nada.
-   * @returns {Promise<{ok: boolean, errores?: string[], anadidos?: number, actualizados?: number}>}
+   * Lee y valida un archivo de copia (.json o .zip) sin cambiar nada.
+   * @returns {Promise<{ok: boolean, errores?: string[], juegos?: Object[], historial?: Object, guias?: Map<string, Blob>, tieneExtras?: boolean}>}
    */
-  async importarCopia(texto) {
+  async leerCopia(archivo) {
+    const fallo = (mensaje) => ({ ok: false, errores: [mensaje] });
+    let bytes = new Uint8Array(await archivo.arrayBuffer());
+    let entradas = null;
+    if (Zip.esZip(bytes)) {
+      try { entradas = await Zip.leer(bytes); } catch (e) { return fallo(tr("copia.zipInvalido")); }
+      bytes = entradas.get("juegos.json");
+      if (!bytes) return fallo(tr("copia.zipInvalido"));
+    }
     let datos;
-    try { datos = JSON.parse(texto); } catch (e) { return { ok: false, errores: [tr("copia.jsonInvalido")] }; }
+    try { datos = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return fallo(tr("copia.jsonInvalido")); }
     const lista = Array.isArray(datos) ? datos : (datos && Array.isArray(datos.juegos) ? datos.juegos : null);
-    if (!lista) return { ok: false, errores: [tr("copia.sinLista")] };
-    if (!lista.length) return { ok: false, errores: [tr("copia.vacio")] };
+    if (!lista) return fallo(tr("copia.sinLista"));
+    if (!lista.length) return fallo(tr("copia.vacio"));
     const errores = this.validarCopia(lista);
     if (errores.length) return { ok: false, errores: errores };
-    const ids = new Set((await this.listar()).map((j) => j.id));
-    const actualizados = lista.filter((j) => ids.has(j.id)).length;
-    await this._importarGuias(lista, datos.guias || {});
-    await this.repositorio.guardarVarios(lista);
-    return { ok: true, anadidos: lista.length - actualizados, actualizados: actualizados };
+
+    const guias = new Map();
+    const rutas = datos.archivosGuias || {};
+    if (entradas) {
+      for (const juego of lista) {
+        const contenido = Object.prototype.hasOwnProperty.call(rutas, juego.id) ? entradas.get(rutas[juego.id]) : null;
+        if (!contenido) continue;
+        const pdf = new Blob([contenido], { type: "application/pdf" });
+        if (await this.validarGuia(pdf)) return fallo(tr("copia.zipInvalido"));
+        guias.set(juego.id, pdf);
+      }
+    }
+    const historial = datos.historial && typeof datos.historial === "object" ? datos.historial : null;
+    return { ok: true, juegos: lista, historial: historial, guias: guias, tieneExtras: guias.size > 0 || !!(historial && Object.keys(historial).length) };
   }
 
-  /** Guarda los PDF que traiga la copia y deja juego.guia solo en los juegos que de verdad tienen archivo. */
-  async _importarGuias(lista, guias) {
-    for (const juego of lista) {
-      const base64 = Object.prototype.hasOwnProperty.call(guias, juego.id) ? guias[juego.id] : null;
-      if (typeof base64 === "string" && base64.startsWith("JVBER")) {   // "%PDF" en base64
-        await this.archivos.escribir(juego.id, base64ABlob(base64));
+  /**
+   * Importa una copia leída con leerCopia(): añade los juegos nuevos y actualiza los que tienen el mismo id;
+   * los demás no se tocan. Solo con `completa` se guardan los PDF de la copia; sin ella cada juego conserva el suyo.
+   * El historial lo aplica quien llama (no es parte de la colección).
+   * @returns {Promise<{anadidos: number, actualizados: number, pdfs: number}>}
+   */
+  async importarCopia(copia, opciones) {
+    const completa = !!(opciones && opciones.completa);
+    const locales = new Map((await this.listar()).map((juego) => [juego.id, juego]));
+    let pdfs = 0;
+    const lista = [];
+    for (const original of copia.juegos) {
+      const juego = Object.assign({}, original);
+      const local = locales.get(juego.id);
+      if (completa && copia.guias.has(juego.id)) {
+        await this.archivos.escribir(juego.id, copia.guias.get(juego.id));
         if (!juego.guia) juego.guia = { nombre: juego.id + ".pdf" };
-        continue;
-      }
-      const local = await this.obtener(juego.id);
-      if (local && local.guia) juego.guia = local.guia;   // la copia no la trae: se conserva la de este dispositivo
+        pdfs++;
+      } else if (local && local.guia) juego.guia = local.guia;
       else delete juego.guia;
+      lista.push(juego);
     }
+    const actualizados = lista.filter((juego) => locales.has(juego.id)).length;
+    await this.repositorio.guardarVarios(lista);
+    return { anadidos: lista.length - actualizados, actualizados: actualizados, pdfs: pdfs };
   }
 
   /** Comprueba la estructura mínima que necesita la app para pintar un juego. @returns {string[]} problemas (máx. 5) */

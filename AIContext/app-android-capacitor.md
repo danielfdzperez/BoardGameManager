@@ -32,12 +32,11 @@ Plugin `@capacitor/app`. `js/app-nativa.js` (solo actúa dentro de la app) escuc
 - Crear juego: vuelve al catálogo.
 Para otra pantalla o panel nuevo basta con registrar su manejador. Tras añadir un plugin: `npm install` + `npx cap sync android`.
 
-## Exportar / importar juegos (JSON)
-Sección «Copia de seguridad» al final de `crear.html`.
-- **Capa de datos**: `ServicioJuegos.exportarCopia()` genera `{ formato: "mesa-juegos", version: 1, exportado, juegos }` (archivo `juegos-mesa-AAAA-MM-DD.json`); `importarCopia(texto)` valida y llama a `repositorio.guardarVarios(juegos)` (método del contrato; por defecto bucle de `guardar`, `RepositorioJuegosLocal` lo hace en una sola escritura). Vale con cualquier repositorio.
-- **Importar = combinar por id**: los del archivo se añaden y los que ya existían con ese id se sustituyen (se pisan ediciones locales de ese juego); los demás no se tocan, y nunca se borra nada. Acepta el formato exportado o una lista suelta de juegos. Si falla la validación (JSON roto, sin lista, id repetido/faltante, sin nombre, sin `jugadores`/`duracion`/`preparacion`/listas) no se cambia nada y se muestran hasta 5 problemas.
-- **Entrega del archivo** (`js/plataforma.js`, `Plataforma.entregarArchivo`): en la app se escribe en la caché (`@capacitor/filesystem`) y se abre la hoja de compartir de Android (`@capacitor/share`: guardar en Drive/Descargas, enviar…); en un navegador, descarga normal. Importar usa un `<input type="file">`, que el WebView soporta.
-- **No incluye** el historial de partidas ni las notas (`Historial`, cookies/localStorage): solo el catálogo.
+## Exportar / importar
+Sección «Copia de seguridad» al final de `crear.html`. Las opciones («Solo los juegos» / «Todo») están en `pagina-crear.md`.
+- **Capa de datos**: `ServicioJuegos.exportarCopia({completa, historial})`, `leerCopia(archivo)` (valida sin cambiar nada) e `importarCopia(copia, {completa})`. El historial lo lee y aplica `crear.js` con `Historial`.
+- **Importar = combinar por id**: los del archivo se añaden o sustituyen; los demás no se tocan y nunca se borra nada. Si la validación falla no se cambia nada.
+- **Entrega del archivo** (`Plataforma.entregarArchivo`): en la app se escribe en la caché y se abre la hoja de compartir de Android; en un navegador, descarga normal. Admite texto (JSON) y binario (ZIP).
 
 ## Rellenar desde BoardGameGeek
 Bloque «Empezar desde BoardGameGeek» al principio de `crear.html` (solo en la app): se escribe el número de BGG o se pega la URL de la ficha y «⬇ Rellenar desde BGG» carga el formulario **sin guardar**.
@@ -69,8 +68,8 @@ npx cap open android     # compilar/ejecutar desde Android Studio
 ## Estado de verificación
 Probado en Chromium (servidor estático, almacén localStorage): siembra de 48 juegos, crear con escrituras concurrentes (51), visible en otra página, eliminar (48), documento dañado no se sobrescribe. Relleno desde BGG probado en Chromium con un `CapacitorHttp` simulado que devuelve respuestas reales de Gloomhaven (campos, avisos, mensaje en navegador, 390 px sin scroll). **No probado** dentro de Android: en esta máquina no hay Node ni Android SDK, así que `AlmacenDocumentoCapacitor` y el plugin Filesystem están sin ejecutar.
 
-## Abrir PDF (plugin propio `AbrirPdf`)
-`android/app/src/main/java/com/mesa/elegirjuego/AbrirPdfPlugin.java`, registrado en `MainActivity`. `Plataforma.abrirPdf` escribe una copia en la caché y el plugin la abre con `ACTION_VIEW` mediante el `FileProvider` de la app (ya cubre la caché en `res/xml/file_paths.xml`). Sin dependencias npm nuevas. Si no hay ningún visor de PDF se avisa en pantalla. Compila (2026-12-24); **sin probar en un móvil todavía.**
+## Lector de PDF propio (plugin `AbrirPdf`)
+`Plataforma.abrirPdf` escribe una copia en la caché y el plugin (`AbrirPdfPlugin.java`, registrado en `MainActivity`) abre `PdfViewerActivity`, que dibuja las páginas con `PdfRenderer` de Android (`PdfPagesView.java`): desplazamiento, pellizco y doble toque, hasta 5x. Sin dependencias ni visor externo. Los textos llegan traducidos desde la web. Probado en emulador (Android 13, 2026-12-24); el pellizco y un móvil real, sin probar.
 
 ## Generar el APK (un solo paso)
 ```

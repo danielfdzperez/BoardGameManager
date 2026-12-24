@@ -240,35 +240,63 @@
     mostrarExito(tr("crear.eliminado"), null);
   }
 
-  /* ---------- Copia de seguridad (exportar / importar JSON) ---------- */
+  /* ---------- Copia de seguridad (exportar / importar) ---------- */
+  let copiaPendiente = null;   // archivo leído, a la espera de elegir qué importar
+
+  function verOpciones(idVisible) {
+    ["opciones-exportar", "opciones-importar"].forEach(function (id) { document.getElementById(id).hidden = id !== idVisible; });
+    if (idVisible) document.getElementById("mensaje-copia").innerHTML = "";
+  }
   function mensajeCopia(clase, html) {
     document.getElementById("mensaje-copia").innerHTML = '<div class="' + clase + '" style="margin-top:12px">' + html + "</div>";
   }
 
-  async function exportarJson() {
+  async function exportar(completa) {
+    verOpciones(null);
     try {
-      const f = await servicio.exportarCopia();
-      const entregado = await Plataforma.entregarArchivo(f.nombreArchivo, f.contenido, "application/json");
-      if (entregado) mensajeCopia("aviso-ok", tr("copia.lista", { n: f.total, archivo: "<code>" + esc(f.nombreArchivo) + "</code>" }));
+      const f = await servicio.exportarCopia({ completa: completa, historial: completa ? Historial.exportar() : null });
+      const entregado = await Plataforma.entregarArchivo(f.nombreArchivo, f.contenido, f.tipo);
+      if (entregado) mensajeCopia("aviso-ok", tr(completa ? "copia.listaCompleta" : "copia.lista", { n: f.total, pdfs: f.pdfs, archivo: "<code>" + esc(f.nombreArchivo) + "</code>" }));
     } catch (err) {
       mensajeCopia("aviso-error", esc(tr("copia.errorExportar", { error: err.message || String(err) })));
     }
   }
 
-  async function importarJson(archivo) {
+  async function elegirCopia(archivo) {
     if (!archivo) return;
+    verOpciones(null);
+    copiaPendiente = null;
     try {
-      const r = await servicio.importarCopia(await archivo.text());
-      if (!r.ok) {
-        mensajeCopia("aviso-error", "<strong>" + esc(tr("copia.nadaImportado")) + "</strong><ul>" + r.errores.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>");
+      const copia = await servicio.leerCopia(archivo);
+      if (!copia.ok) {
+        mensajeCopia("aviso-error", "<strong>" + esc(tr("copia.nadaImportado")) + "</strong><ul>" + copia.errores.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>");
         return;
       }
-      await refrescarLista("");
-      mensajeCopia("aviso-ok", esc(tr("copia.importado", { nuevos: r.anadidos, actualizados: r.actualizados })) + ' <a href="index.html">' + esc(tr("crear.verCatalogo")) + "</a>");
+      copiaPendiente = copia;
+      if (copia.tieneExtras) verOpciones("opciones-importar");
+      else await importar(false);
     } catch (err) {
       mensajeCopia("aviso-error", esc(tr("copia.errorImportar", { error: err.message || String(err) })));
     }
   }
+
+  async function importar(completa) {
+    const copia = copiaPendiente;
+    copiaPendiente = null;
+    verOpciones(null);
+    if (!copia) return;
+    try {
+      const r = await servicio.importarCopia(copia, { completa: completa });
+      if (completa && copia.historial) Historial.importar(copia.historial);
+      await refrescarLista("");
+      await modoEdicion("");
+      mensajeCopia("aviso-ok", esc(tr(completa ? "copia.importadoCompleto" : "copia.importado", { nuevos: r.anadidos, actualizados: r.actualizados, pdfs: r.pdfs })) +
+        ' <a href="index.html">' + esc(tr("crear.verCatalogo")) + "</a>");
+    } catch (err) {
+      mensajeCopia("aviso-error", esc(tr("copia.errorImportar", { error: err.message || String(err) })));
+    }
+  }
+
   /* ---------- Rellenar desde BoardGameGeek (solo en la app) ---------- */
   function mensajeBgg(clase, html) {
     document.getElementById("bgg-mensaje").innerHTML = '<div class="' + clase + '" style="margin-top:8px">' + html + "</div>";
@@ -325,9 +353,14 @@
     pintarGuia();
     selector.addEventListener("change", function () { modoEdicion(selector.value); });
     const archivo = document.getElementById("archivo-json");
-    document.getElementById("exportar-json").addEventListener("click", exportarJson);
+    document.getElementById("exportar-json").addEventListener("click", function () { verOpciones("opciones-exportar"); });
+    document.getElementById("exportar-todo").addEventListener("click", function () { exportar(true); });
+    document.getElementById("exportar-juegos").addEventListener("click", function () { exportar(false); });
+    document.getElementById("importar-todo").addEventListener("click", function () { importar(true); });
+    document.getElementById("importar-juegos").addEventListener("click", function () { importar(false); });
+    document.getElementById("importar-cancelar").addEventListener("click", function () { copiaPendiente = null; verOpciones(null); });
     document.getElementById("importar-json").addEventListener("click", function () { archivo.value = ""; archivo.click(); });
-    archivo.addEventListener("change", function () { importarJson(archivo.files[0]); });
+    archivo.addEventListener("change", function () { elegirCopia(archivo.files[0]); });
     document.getElementById("bgg-rellenar").addEventListener("click", rellenarDesdeBgg);
 
     actualizarPeso(true);

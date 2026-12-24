@@ -355,16 +355,16 @@
     "demasiadoGrande": "El PDF supera los 15 MB.",
     "noGuardada": "No se pudo guardar el PDF en este dispositivo.",
     "noEncontrada": "El PDF de este juego no está en este dispositivo.",
-    "sinVisor": "No hay ninguna aplicación para abrir PDF.",
+    "ilegible": "No se puede leer este PDF (está dañado o protegido con contraseña).",
     "errorAbrir": "No se pudo abrir la guía: {error}"
   },
 
   "copia": {
     "titulo": "Copia de seguridad",
-    "explicacion": "Exporta todos tus juegos, con sus guías en PDF, a un archivo <code>.json</code> para guardarlos o pasarlos a otro dispositivo. Al importar, los juegos del archivo se añaden y, si ya tienes uno con el mismo id, se sustituye; el resto no se toca.",
+    "explicacion": "Exporta tus juegos (o todo, con partidas, notas y PDF) para guardarlos o pasarlos a otro dispositivo. Al importar puedes elegir lo mismo.",
     "aviso": "Tus juegos se guardan solo en este navegador (en este dispositivo): si borras los datos del sitio se pierden. Exporta una copia de vez en cuando.",
-    "exportar": "⬆ Exportar juegos",
-    "importar": "⬇ Importar juegos",
+    "exportar": "⬆ Exportar",
+    "importar": "⬇ Importar",
     "dialogoCompartir": "Guardar o enviar la copia",
     "lista": "Copia lista: {n} juegos en {archivo}.",
     "errorExportar": "No se pudo exportar: {error}",
@@ -380,7 +380,18 @@
     "idRepetido": ": el id «{id}» está repetido.",
     "faltaNombre": ": falta el nombre.",
     "faltanDatos": ": faltan jugadores, duración o preparación.",
-    "faltanListas": ": faltan listas (modo, ambientación, mecánicas…)."
+    "faltanListas": ": faltan listas (modo, ambientación, mecánicas…).",
+    "preguntaExportar": "¿Qué quieres exportar?",
+    "ayudaExportar": "«Todo» incluye tus partidas, notas y PDF (un .zip si hay algún PDF, si no un .json). «Solo los juegos» son las fichas, sin nada personal.",
+    "exportarTodo": "Todo",
+    "soloJuegos": "Solo los juegos",
+    "importarTodo": "Todo",
+    "cancelar": "Cancelar",
+    "preguntaImportar": "Este archivo trae partidas, notas o PDF. ¿Qué quieres importar?",
+    "ayudaImportar": "«Solo los juegos» añade los nuevos y actualiza las fichas sin tocar tus partidas, notas ni PDF. «Todo» sustituye también las partidas, notas y PDF de los juegos del archivo.",
+    "listaCompleta": "Copia completa lista: {n} juegos, partidas, notas y {pdfs} PDF en {archivo}.",
+    "importadoCompleto": "Importación completa: {nuevos} juegos nuevos, {actualizados} actualizados y {pdfs} PDF, con sus partidas y notas.",
+    "zipInvalido": "El ZIP está dañado o no es una copia de esta app."
   },
 
   "datos": {

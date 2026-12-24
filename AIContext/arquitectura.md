@@ -38,7 +38,7 @@ Capas (de fuera a dentro). Cada capa solo conoce a la de debajo. **Web y app And
 3. No cambia nada más. Si la base tiene otro formato, la traducción al esquema (ver `datos-juegos.md`) va dentro del repositorio.
 
 ## Qué NO está en la capa de datos
-- El historial de partidas/notas (`Historial` en `js/comun.js`, cookies + localStorage): dato del usuario, no del catálogo. Ver `historial-y-asistente.md`. **No entra en la copia de seguridad.**
+- El historial de partidas/notas (`Historial` en `js/comun.js`, cookies + localStorage): dato del usuario, no del catálogo. Ver `historial-y-asistente.md`. Solo entra en la copia de seguridad «Todo» (`Historial.exportar()` / `importar()`).
 - Los textos de la interfaz (`i18n/`).
 
 ## Scripts y orden de carga (todas las páginas)
@@ -50,5 +50,5 @@ Capas (de fuera a dentro). Cada capa solo conoce a la de debajo. **Web y app And
 ## Guías rápidas en PDF
 - Un PDF opcional por juego (montaje y resumen de reglas). En el juego solo se guarda `guia: { nombre, tamano }`; el archivo va aparte, en un `AlmacenArchivos` (`js/datos/almacen-archivos.js`): IndexedDB en la web (`mesa_archivos`) y `Directory.Data/guias/<id>.pdf` en la app. Lo elige `fabrica.js`. Fuera de `js/datos/` solo se usa `Servicios.juegos` (`guardarGuia`, `obtenerGuia`, `quitarGuia`).
 - No van en el documento de juegos porque no caben en localStorage.
-- Se abren con `Plataforma.abrirPdf`: pestaña nueva en el navegador; en la app, el visor de PDF del móvil.
+- Se abren con `Plataforma.abrirPdf`: pestaña nueva en el navegador; en la app, el lector propio (ver `app-android-capacitor.md`).
 - Los tres scripts `almacen-archivos*.js` se cargan antes de `repositorio-local.js`; `index.html` carga además `plataforma.js`.

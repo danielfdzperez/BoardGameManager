@@ -179,6 +179,19 @@ const Historial = (function () {
   }
 
   return {
+    /** Todo el historial, para la copia de seguridad: { id: { p: partidas, n: nota, u: última } } */
+    exportar: function () { return JSON.parse(JSON.stringify(cargar())); },
+    /** Sustituye el historial de los juegos que vienen en `nuevo`; el resto no se toca. */
+    importar: function (nuevo) {
+      const actual = cargar();
+      const numero = function (valor, maximo) { const n = Math.floor(Number(valor)); return n > 0 ? Math.min(n, maximo) : 0; };
+      Object.keys(nuevo || {}).forEach(function (id) {
+        const e = nuevo[id];
+        if (id === "__proto__" || !e || typeof e !== "object") return;
+        actual[id] = { p: numero(e.p, 1e6), n: numero(e.n, 5), u: numero(e.u, Number.MAX_SAFE_INTEGER) };
+      });
+      guardar();
+    },
     obtener: function (id) {
       const e = cargar()[id];
       return e ? { partidas: e.p || 0, nota: e.n || 0, ultima: e.u || 0 } : { partidas: 0, nota: 0, ultima: 0 };

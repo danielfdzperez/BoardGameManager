@@ -26,4 +26,11 @@ Disponible en app y web (`js/bgg.js`). `api.geekdo.com` no manda CORS, así que 
 **Pendiente**: montar un Cloudflare Worker propio (gratis, sin clave expuesta) que reenvíe solo a `api.geekdo.com/api/geekitems` y `dynamicinfo`, acepte solo el `Origin` de `*.github.io` y añada CORS; después apuntar `Bgg.PROXY_WEB` a su URL. Hasta entonces, BGG en GitHub Pages no funciona (la app y el servidor local sí).
 
 ## Guía rápida (PDF)
-Sección 7: elegir, abrir o quitar el PDF del juego (máx. 15 MB, se comprueba la cabecera `%PDF-`). El cambio se aplica al pulsar Guardar. La copia de seguridad incluye los PDF en `guias: { id: base64 }`; al importar un juego sin PDF en la copia se conserva el del dispositivo.
+Sección 7: elegir, abrir o quitar el PDF del juego (máx. 15 MB, se comprueba la cabecera `%PDF-`). El cambio se aplica al pulsar Guardar. Los PDF solo viajan en la copia «Todo».
+
+## Copia de seguridad: qué se exporta e importa
+- **Exportar** pregunta: «Solo los juegos» (`.json` sin historial ni campo `guia`) o «Todo» (juegos + historial + PDF). Con algún PDF es un `.zip` (`juegos.json` + `guias/N.pdf`, con `archivosGuias: { id: ruta }`); sin PDF, un `.json` con `historial`.
+- **Importar**: si el archivo trae historial o PDF pregunta; si no, importa directamente los juegos.
+  - «Solo los juegos»: añade los nuevos y actualiza las fichas. No toca partidas, notas ni PDF.
+  - «Todo»: además sustituye partidas, notas y PDF de los juegos que vienen en el archivo. Los demás no cambian.
+- ZIP propio sin dependencias en `js/datos/zip.js` (escribe sin comprimir; lee también deflate).

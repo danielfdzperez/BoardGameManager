@@ -355,16 +355,16 @@
     "demasiadoGrande": "The PDF is larger than 15 MB.",
     "noGuardada": "The PDF could not be saved on this device.",
     "noEncontrada": "The PDF for this game is not on this device.",
-    "sinVisor": "There is no app that can open PDFs.",
+    "ilegible": "This PDF cannot be read (it is damaged or password protected).",
     "errorAbrir": "The guide could not be opened: {error}"
   },
 
   "copia": {
     "titulo": "Backup",
-    "explicacion": "Export all your games, with their PDF guides, to a <code>.json</code> file to keep them or move them to another device. On import, the games in the file are added and, if you already have one with the same id, it is replaced; the rest are left untouched.",
+    "explicacion": "Export your games (or everything, with plays, ratings and PDFs) to keep them or move them to another device. When importing you get the same choice.",
     "aviso": "Your games are stored only in this browser (on this device): if you clear the site data they are lost. Export a backup from time to time.",
-    "exportar": "⬆ Export games",
-    "importar": "⬇ Import games",
+    "exportar": "⬆ Export",
+    "importar": "⬇ Import",
     "dialogoCompartir": "Save or send the backup",
     "lista": "Backup ready: {n} games in {archivo}.",
     "errorExportar": "Could not export: {error}",
@@ -380,7 +380,18 @@
     "idRepetido": ": the id “{id}” is duplicated.",
     "faltaNombre": ": missing name.",
     "faltanDatos": ": missing players, duration or setup.",
-    "faltanListas": ": missing lists (mode, theme, mechanics…)."
+    "faltanListas": ": missing lists (mode, theme, mechanics…).",
+    "preguntaExportar": "What do you want to export?",
+    "ayudaExportar": "“Everything” includes your plays, ratings and PDFs (a .zip if there is any PDF, otherwise a .json). “Games only” is the game cards, nothing personal.",
+    "exportarTodo": "Everything",
+    "soloJuegos": "Games only",
+    "importarTodo": "Everything",
+    "cancelar": "Cancel",
+    "preguntaImportar": "This file contains plays, ratings or PDFs. What do you want to import?",
+    "ayudaImportar": "“Games only” adds new games and updates their details without touching your plays, ratings or PDFs. “Everything” also replaces the plays, ratings and PDFs of the games in the file.",
+    "listaCompleta": "Full copy ready: {n} games, plays, ratings and {pdfs} PDFs in {archivo}.",
+    "importadoCompleto": "Full import done: {nuevos} new games, {actualizados} updated and {pdfs} PDFs, with their plays and ratings.",
+    "zipInvalido": "The ZIP is damaged or is not a copy from this app."
   },
 
   "datos": {

@@ -165,7 +165,24 @@
       <div class="barra-acciones">
         <button type="button" class="btn btn-primario" id="exportar-json" data-i18n="copia.exportar">⬆ Exportar juegos</button>
         <button type="button" class="btn" id="importar-json" data-i18n="copia.importar">⬇ Importar juegos</button>
-        <input type="file" id="archivo-json" accept=".json,application/json,text/plain" hidden>
+        <input type="file" id="archivo-json" accept=".json,.zip,application/json,application/zip,text/plain" hidden>
+      </div>
+      <div id="opciones-exportar" hidden>
+        <p data-i18n="copia.preguntaExportar">¿Qué quieres exportar?</p>
+        <p class="suave" data-i18n="copia.ayudaExportar">«Todo» incluye tus partidas, notas y PDF.</p>
+        <div class="barra-acciones">
+          <button type="button" class="btn btn-primario" id="exportar-todo" data-i18n="copia.exportarTodo">Todo</button>
+          <button type="button" class="btn" id="exportar-juegos" data-i18n="copia.soloJuegos">Solo los juegos</button>
+        </div>
+      </div>
+      <div id="opciones-importar" hidden>
+        <p data-i18n="copia.preguntaImportar">Este archivo trae partidas, notas o PDF. ¿Qué quieres importar?</p>
+        <p class="suave" data-i18n="copia.ayudaImportar">«Solo los juegos» añade los nuevos y actualiza las fichas sin tocar tus partidas, notas ni PDF. «Todo» sustituye también las partidas, notas y PDF de los juegos del archivo.</p>
+        <div class="barra-acciones">
+          <button type="button" class="btn btn-primario" id="importar-juegos" data-i18n="copia.soloJuegos">Solo los juegos</button>
+          <button type="button" class="btn" id="importar-todo" data-i18n="copia.importarTodo">Todo</button>
+          <button type="button" class="btn btn-ghost" id="importar-cancelar" data-i18n="copia.cancelar">Cancelar</button>
+        </div>
       </div>
       <div id="mensaje-copia" role="status" aria-live="polite"></div>
     </section>
@@ -181,6 +198,7 @@
   <script src="js/datos/almacen-archivos-indexeddb.js"></script>
   <script src="js/datos/almacen-archivos-capacitor.js"></script>
   <script src="js/datos/repositorio-local.js"></script>
+  <script src="js/datos/zip.js"></script>
   <script src="js/datos/servicio-juegos.js"></script>
   <script src="js/datos/fabrica.js"></script>
   <script src="js/comun.js"></script>

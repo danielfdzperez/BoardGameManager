@@ -13,7 +13,7 @@ const Plataforma = {
   },
 
   /**
-   * Abre un PDF. En la app, con el visor del móvil (plugin propio AbrirPdf); en el navegador, en otra pestaña.
+   * Abre un PDF. En la app, en su propia pantalla de lectura (plugin AbrirPdf); en el navegador, en otra pestaña.
    * La pestaña se abre antes de leer el archivo (`obtener`) para que no la bloquee el navegador.
    * @returns {Promise<boolean>} false si no hay archivo
    */
@@ -23,8 +23,7 @@ const Plataforma = {
       const archivo = await obtener();
       if (!archivo) return false;
       const escrito = await plugins.Filesystem.writeFile({ path: "guia-" + nombre.replace(/[^a-z0-9_-]/gi, "_") + ".pdf", directory: "CACHE", data: await blobABase64(archivo) });
-      try { await plugins.AbrirPdf.abrir({ uri: escrito.uri }); }
-      catch (error) { throw error && error.code === "SIN_VISOR" ? new Error(tr("guia.sinVisor")) : error; }
+      await plugins.AbrirPdf.abrir({ uri: escrito.uri, titulo: tr("guia.abrir"), cerrar: tr("comun.cerrar"), error: tr("guia.ilegible") });
       return true;
     }
     const pestana = window.open("", "_blank");
@@ -47,11 +46,15 @@ const Plataforma = {
     }
   },
 
-  /** @returns {Promise<boolean>} false si el usuario cerró la hoja de compartir sin elegir nada */
+  /**
+   * @param {string|Blob} contenido texto, o Blob para archivos binarios (ZIP)
+   * @returns {Promise<boolean>} false si el usuario cerró la hoja de compartir sin elegir nada
+   */
   async entregarArchivo(nombre, contenido, tipo) {
     const p = this._plugins();
     if (p) {
-      const r = await p.Filesystem.writeFile({ path: nombre, directory: "CACHE", encoding: "utf8", data: contenido });
+      const opciones = typeof contenido === "string" ? { encoding: "utf8", data: contenido } : { data: await blobABase64(contenido) };
+      const r = await p.Filesystem.writeFile(Object.assign({ path: nombre, directory: "CACHE" }, opciones));
       try {
         await p.Share.share({ title: nombre, url: r.uri, dialogTitle: tr("copia.dialogoCompartir") });
         return true;
@@ -60,7 +63,7 @@ const Plataforma = {
         throw e;
       }
     }
-    const blob = new Blob([contenido], { type: (tipo || "application/json") + ";charset=utf-8" });
+    const blob = typeof contenido === "string" ? new Blob([contenido], { type: (tipo || "application/json") + ";charset=utf-8" }) : contenido;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = nombre;
